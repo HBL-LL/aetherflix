@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import MediaCard from "../components/MediaCard";
 import MediaRow from "../components/MediaRow";
 import {
@@ -52,6 +53,7 @@ export default function HomePage({
   history,
   apiKey,
 }) {
+  const { t } = useTranslation();
   const hero = trending[0];
 
   const [recommendedItems, setRecommendedItems] = useState([]);
@@ -283,18 +285,17 @@ export default function HomePage({
             <div
               style={{ fontSize: 20, fontWeight: 600, color: "var(--text)" }}
             >
-              No internet connection
+              {t("home.offline.title")}
             </div>
             <div style={{ fontSize: 14, color: "var(--text3)" }}>
-              Trending and search require an internet connection. Your downloads
-              and library still work offline.
+              {t("home.offline.text")}
             </div>
             <button
               className="btn btn-primary"
               style={{ marginTop: 8 }}
               onClick={onRetry}
             >
-              Retry
+              {t("home.offline.retry")}
             </button>
           </div>
         )}
@@ -327,7 +328,7 @@ export default function HomePage({
                 )}
                 <span>{hero.release_date?.slice(0, 4)}</span>
                 {heroGenres.length > 0 && <span>{heroGenres.join(" · ")}</span>}
-                <span>#1 trending this week</span>
+                <span>{t("home.heroRank")}</span>
               </div>
               <p className="hero-card-overview">{hero.overview}</p>
               <div className="hero-actions">
@@ -335,13 +336,13 @@ export default function HomePage({
                   className="btn btn-primary"
                   onClick={() => onSelect(hero)}
                 >
-                  <PlayIcon /> Watch Now
+                  <PlayIcon /> {t("home.watchNow")}
                 </button>
                 <button
                   className="btn btn-glass"
                   onClick={() => onSelect(hero)}
                 >
-                  <InfoIcon /> More Info
+                  <InfoIcon /> {t("home.moreInfo")}
                 </button>
               </div>
             </div>
@@ -358,7 +359,7 @@ export default function HomePage({
               return (
                 <MediaRow
                   key="continue"
-                  title="Continue Watching"
+                  title={t("home.rows.continue")}
                   items={inProgress}
                   progressFor={progressFor}
                   {...rowProps}
@@ -366,7 +367,7 @@ export default function HomePage({
               );
             return (
               <div key="continue" className="section">
-                <div className="section-title">Continue Watching</div>
+                <div className="section-title">{t("home.rows.continue")}</div>
                 <div className="cards-grid">
                   {inProgress.map((item) => {
                     const r = getRating(item);
@@ -436,14 +437,14 @@ export default function HomePage({
             if (viewMode === "list")
               return renderList(
                 "recommended",
-                "Recommended for You",
+                t("home.rows.recommended"),
                 null,
                 filteredRecommendedItems,
               );
             return (
               <MediaRow
                 key="recommended"
-                title="Recommended for You"
+                title={t("home.rows.recommended")}
                 items={filteredRecommendedItems}
                 {...rowProps}
               />
@@ -455,14 +456,14 @@ export default function HomePage({
             if (viewMode === "list")
               return renderList(
                 "trendingMovies",
-                "Trending Movies",
+                t("home.rows.trendingMovies"),
                 null,
                 trendingMovieItems,
               );
             return (
               <MediaRow
                 key="trendingMovies"
-                title="Top 10 Movies This Week"
+                title={t("home.rows.top10Movies")}
                 items={trendingMovieItems}
                 ranked
                 {...rowProps}
@@ -475,14 +476,14 @@ export default function HomePage({
             if (viewMode === "list")
               return renderList(
                 "trendingTV",
-                "Trending Series",
+                t("home.rows.trendingTV"),
                 null,
                 trendingTVItems,
               );
             return (
               <MediaRow
                 key="trendingTV"
-                title="Trending Series"
+                title={t("home.rows.trendingTV")}
                 items={trendingTVItems}
                 {...rowProps}
               />
@@ -492,11 +493,11 @@ export default function HomePage({
           if (id === "topRated") {
             if (topRatedItems.length === 0) return null;
             if (viewMode === "list")
-              return renderList("topRated", "Top Rated", null, topRatedItems);
+              return renderList("topRated", t("home.rows.topRated"), null, topRatedItems);
             return (
               <MediaRow
                 key="topRated"
-                title="Top Rated"
+                title={t("home.rows.topRated")}
                 items={topRatedItems}
                 {...rowProps}
               />

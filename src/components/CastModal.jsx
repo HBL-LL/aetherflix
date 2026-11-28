@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { imgUrl } from "../utils/api";
 import { CastIcon, CloseIcon } from "./Icons";
 
@@ -103,6 +104,7 @@ export default function CastModal({
   creators = [],
   title,
 }) {
+  const { t } = useTranslation();
   useEffect(() => {
     const handler = (e) => {
       if (e.key === "Escape") onClose();
@@ -133,30 +135,30 @@ export default function CastModal({
         className="blocked-modal cast-modal"
         role="dialog"
         aria-modal="true"
-        aria-label={`Cast & Crew — ${title}`}
+        aria-label={t("cast.ariaLabel", { title })}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="blocked-modal-header">
           <div className="blocked-modal-title">
-            <CastIcon size={16} /> Cast &amp; Crew · {title}
+            <CastIcon size={16} /> {t("cast.title", { title })}
           </div>
           <button
             className="blocked-modal-close"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("common.close")}
           >
             <CloseIcon />
           </button>
         </div>
 
         <div className="cast-modal-body">
-          <Section title="Creators" people={creators} limit={4} />
-          <Section title="Directors" people={directors} limit={4} />
-          <Section title="Writers" people={writers} limit={4} />
+          <Section title={t("cast.creators")} people={creators} limit={4} />
+          <Section title={t("cast.directors")} people={directors} limit={4} />
+          <Section title={t("cast.writers")} people={writers} limit={4} />
           {normalizedCast.length > 0 ? (
-            <Section title="Cast" people={normalizedCast} limit={20} />
+            <Section title={t("cast.cast")} people={normalizedCast} limit={20} />
           ) : (
-            <div className="cast-empty">No cast information available.</div>
+            <div className="cast-empty">{t("cast.empty")}</div>
           )}
         </div>
       </div>

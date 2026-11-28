@@ -2,6 +2,16 @@
 
 All notable changes to the **Streambert Web & Docker Edition** fork.
 
+## [Unreleased]
+
+Synced with upstream Streambert after 2.7.0 (localization, #228).
+
+### Added
+- Interface language setting (Settings → Interface Language). UI text now lives in `src/locales/<lang>/translation.json` (i18next). Only English is filled in so far; German, Spanish, French, Italian and Chinese files exist but are empty and fall back to English.
+
+### Fixed
+- The interface language preference had no storage key upstream; it is now saved as `uiLang` and included in backups.
+
 ## [1.2.1] - 2026-11-06
 
 ### Changed

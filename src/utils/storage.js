@@ -101,6 +101,8 @@ export const STORAGE_KEYS = {
   NOTIFY_NEW_EPISODE: "notifyNewEpisode",
   // TMDB metadata lang (BCP-47 locale, e.g. "de-DE")
   TMDB_LANG: "tmdbLang",
+  // App UI language ("system" or a code from UI_LANGUAGES in src/i18n.js)
+  UI_LANG: "uiLang",
   // Intro skip (anime only, HiAnime source)
   // Values: "off" | "auto" | "manual"
   INTRO_SKIP_MODE: "introSkipMode",
