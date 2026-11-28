@@ -48,6 +48,8 @@ export const BACKUP_KEYS = [
   "historyEnabled",
   // TMDB metadata language (e.g. "de-DE")
   "tmdbLang",
+  // App UI language
+  "uiLang",
   // Notification preferences
   "notifyDownloadComplete",
   "notifyNewEpisode",
