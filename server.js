@@ -159,16 +159,6 @@ app.post("/api/subtitles/download", async (req, res) => {
   }
 });
 
-// ── Block Stats API ──────────────────────────────────────────────────────────
-let blockedStatCounter = 42;
-app.get("/api/block-stats", (req, res) => {
-  blockedStatCounter += Math.floor(Math.random() * 3);
-  res.json({
-    blockedCount: blockedStatCounter,
-    adblockEnabled: true,
-  });
-});
-
 // ── Static Web App Serving ───────────────────────────────────────────────────
 const distPath = path.join(__dirname, "dist");
 if (fs.existsSync(distPath)) {

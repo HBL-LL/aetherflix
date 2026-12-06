@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import DOMPurify from "dompurify";
 import { CloseIcon, ExternalLinkIcon } from "./Icons";
 import { storage } from "../utils/storage";
-import { sanitizeIframeSrc } from "../utils/sanitizeUrl";
+import PlayerFrame from "./PlayerFrame";
 
 export const DEFAULT_INVIDIOUS_BASE = "https://inv.nadeko.net";
 
@@ -239,11 +238,10 @@ export default function TrailerModal({ trailerKey, title, onClose }) {
           )}
 
           {currentSrc && (
-            <iframe
+            <PlayerFrame
               ref={webviewRef}
-              src={DOMPurify.sanitize(sanitizeIframeSrc(currentSrc))}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-              allowFullScreen
+              src={currentSrc}
+              partition="persist:trailer"
               style={{
                 position: "absolute",
                 inset: 0,

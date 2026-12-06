@@ -7,7 +7,6 @@ import {
   useCallback,
   memo,
 } from "react";
-import DOMPurify from "dompurify";
 import { useTranslation, Trans } from "react-i18next";
 import i18n from "../i18n";
 import {
@@ -37,6 +36,8 @@ import {
   NON_ANIME_DEFAULT_SOURCE,
   NEEDS_INTERCEPT,
   CLEAN_USER_AGENT,
+  PLAYER_SANDBOX,
+  IS_DESKTOP,
   sourceUsesCleanUa,
   getNextNonAsyncSource,
 } from "../utils/api";
@@ -61,7 +62,7 @@ import DownloadModal from "../components/DownloadModal";
 import TrailerModal from "../components/TrailerModal";
 import BlockedStatsModal from "../components/BlockedStatsModal";
 import { useBlockedStats } from "../utils/useBlockedStats";
-import { sanitizeIframeSrc } from "../utils/sanitizeUrl";
+import PlayerFrame from "../components/PlayerFrame";
 import {
   storage,
   STORAGE_KEYS,
@@ -784,7 +785,11 @@ export default function TVPage({
     // this episode, skip straight to the cached fallback source.
     if (isAsync) {
       const cached = getFailoverSource(epKey);
-      if (cached && cached !== playerSource) {
+      if (
+        cached &&
+        cached !== playerSource &&
+        PLAYER_SOURCES.some((s) => s.id === cached)
+      ) {
         setM3u8Url(null);
         setInterceptedSubs([]);
         resolvedPlayerUrlRef.current = null;
@@ -2262,13 +2267,18 @@ export default function TVPage({
                     : isAsync
                       ? resolvedPlayerUrl || "about:blank"
                       : playerDirectUrl || "about:blank";
-                  const safeSrc = sanitizeIframeSrc(rawSrc);
                   return (
-                    <iframe
+                    <PlayerFrame
                       ref={webviewRef}
-                      src={DOMPurify.sanitize(safeSrc)}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-                      allowFullScreen
+                      src={rawSrc}
+                      // A fresh guest per UA mode: loadURL's userAgent override sticks
+                      // to the WebContents, so it can't be unset on a reused webview.
+                      key={sourceUsesCleanUa(playerSource) ? "ua-clean" : "ua-default"}
+                      useragent={
+                        sourceUsesCleanUa(playerSource) ? CLEAN_USER_AGENT : undefined
+                      }
+                      partition="persist:player"
+                      sandbox={PLAYER_SANDBOX}
                       style={{
                         position: "absolute",
                     inset: 0,
@@ -2327,22 +2337,24 @@ export default function TVPage({
                       {dubMode === "sub" ? t("tv.player.sub") : t("tv.player.dub")}
                     </button>
                   )}
-                  {/* Blocked ads & trackers button */}
-                  <button
-                    className="player-overlay-btn"
-                    onClick={() => {
-                      setShowSourceMenu(false);
-                      setShowBlockedModal(true);
-                    }}
-                    title={t("tv.player.blockedAdsTrackers")}
-                  >
-                    <ShieldBlockIcon />
-                    {blockedSession > 0 && (
-                      <span className="player-blocked-badge">
-                        {blockedSession}
-                      </span>
-                    )}
-                  </button>
+                  {/* Desktop only: web and TV builds cannot see or block ad requests */}
+                  {IS_DESKTOP && (
+                    <button
+                      className="player-overlay-btn"
+                      onClick={() => {
+                        setShowSourceMenu(false);
+                        setShowBlockedModal(true);
+                      }}
+                      title={t("tv.player.blockedAdsTrackers")}
+                    >
+                      <ShieldBlockIcon />
+                      {blockedSession > 0 && (
+                        <span className="player-blocked-badge">
+                          {blockedSession}
+                        </span>
+                      )}
+                    </button>
+                  )}
                   {/* Pop-out button */}
                   <button
                     className="player-overlay-btn"
