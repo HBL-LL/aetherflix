@@ -64,6 +64,7 @@ import TrailerModal from "../components/TrailerModal";
 import BlockedStatsModal from "../components/BlockedStatsModal";
 import { useBlockedStats } from "../utils/useBlockedStats";
 import PlayerFrame from "../components/PlayerFrame";
+import { usePlayerPosition, resumePositionFor } from "../utils/usePlayerPosition";
 import {
   storage,
   STORAGE_KEYS,
@@ -1286,6 +1287,54 @@ export default function TVPage({
       ) ?? null)
     : null;
 
+  // Save a playback position: progress %, resume seconds, auto-mark watched
+  // and start the next-episode countdown near the end. Fed by the desktop
+  // tracker and by web player messages.
+  const recordPosition = (ct, duration) => {
+    if (!currentProgressKey) return;
+    const p = Math.floor((ct / duration) * 100);
+    saveProgressRef.current(currentProgressKey, Math.min(p, 100));
+    // Seconds: resume point, also shown by DownloadsPage
+    storage.set("dlTime_" + currentProgressKey, Math.floor(ct));
+    const remaining = duration - ct;
+    if (
+      !autoMarkedRef.current &&
+      remaining <= watchedThreshold &&
+      remaining >= 0
+    ) {
+      autoMarkedRef.current = true;
+      onMarkWatchedRef.current?.(currentProgressKey);
+    }
+    if (remaining <= watchedThreshold && !localCountdownStartedRef.current) {
+      localCountdownStartedRef.current = true;
+      setCountdownStartedRef.current?.(true);
+      triggerAutoplayRef.current?.();
+    }
+  };
+  const recordPositionRef = useRef(recordPosition);
+  recordPositionRef.current = recordPosition;
+
+  // ── Continue where you left off ──────────────────────────────────────────
+  // Read once when the episode starts, so saving new positions doesn't move it
+  const resumeAt = useMemo(
+    () =>
+      playing && currentProgressKey
+        ? resumePositionFor(currentProgressKey, progress?.[currentProgressKey])
+        : 0,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [playing, currentProgressKey],
+  );
+  usePlayerPosition({
+    frameRef: webviewRef,
+    active: playing && !pipOpen && !!currentProgressKey,
+    resumeAt,
+    canSeek: !isAsync && !progressViaFrames,
+    postsResume: playerSource === "vidrift",
+    matches: (m) => m.mediaType === "tv" && String(m.tmdbId) === String(item.id),
+    onPosition: (ct, duration) => recordPositionRef.current(ct, duration),
+    resetKey: `${currentProgressKey}:${playerSource}`,
+  });
+
   // Reset auto-mark guard and autoplay when episode changes
   useEffect(() => {
     autoMarkedRef.current = false;
@@ -1553,31 +1602,7 @@ export default function TVPage({
             } else {
               lastKnownTimeRef.current = ct;
             }
-            const p = Math.floor((ct / result.duration) * 100);
-            saveProgressRef.current(currentProgressKey, Math.min(p, 100));
-            // Also persist actual seconds so DownloadsPage can show resume position
-            storage.set("dlTime_" + currentProgressKey, Math.floor(ct));
-
-            // Auto-mark watched when remaining time ≤ threshold
-            const remaining = result.duration - ct;
-            if (
-              !autoMarkedRef.current &&
-              remaining <= watchedThreshold &&
-              remaining >= 0
-            ) {
-              autoMarkedRef.current = true;
-              onMarkWatchedRef.current?.(currentProgressKey);
-            }
-
-            // Autoplay trigger
-            if (
-              remaining <= watchedThreshold &&
-              !localCountdownStartedRef.current
-            ) {
-              localCountdownStartedRef.current = true;
-              setCountdownStartedRef.current?.(true);
-              triggerAutoplayRef.current?.();
-            }
+            recordPositionRef.current(ct, result.duration);
           }
         } catch {}
       }, TICK);

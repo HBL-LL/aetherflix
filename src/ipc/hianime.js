@@ -583,6 +583,11 @@ function buildPlayerHtml(videoUrl, startTime, subtitleUrl, nonce) {
     video.src=src;
     if(startTime>0)video.addEventListener('loadedmetadata',()=>{video.currentTime=startTime;},{once:true});
   }
+  // Report the position to the app so the web build can resume (it can't read this iframe)
+  setInterval(()=>{
+    if(!video.paused&&video.duration>0&&isFinite(video.duration))
+      parent.postMessage({type:'aetherflix:progress',currentTime:video.currentTime,duration:video.duration},'*');
+  },5000);
 </script>
 </body></html>`;
 }
