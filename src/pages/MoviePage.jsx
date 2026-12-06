@@ -54,6 +54,7 @@ import TrailerModal from "../components/TrailerModal";
 import BlockedStatsModal from "../components/BlockedStatsModal";
 import { useBlockedStats } from "../utils/useBlockedStats";
 import PlayerFrame from "../components/PlayerFrame";
+import { usePlayerPosition, resumePositionFor } from "../utils/usePlayerPosition";
 import MediaCard from "../components/MediaCard";
 import {
   storage,
@@ -762,21 +763,7 @@ export default function MoviePage({
             } else {
               lastKnownTimeRef.current = ct;
             }
-            const p = Math.floor((ct / result.duration) * 100);
-            saveProgressRef.current(progressKey, Math.min(p, 100));
-            // Also persist actual seconds so DownloadsPage can show resume position
-            storage.set("dlTime_" + progressKey, Math.floor(ct));
-
-            // Auto-mark watched when remaining time ≤ threshold
-            const remaining = result.duration - ct;
-            if (
-              !autoMarkedRef.current &&
-              remaining <= watchedThreshold &&
-              remaining >= 0
-            ) {
-              autoMarkedRef.current = true;
-              onMarkWatchedRef.current?.(progressKey);
-            }
+            recordPositionRef.current(ct, result.duration);
           }
         } catch {}
       }, 5000);
@@ -786,6 +773,44 @@ export default function MoviePage({
       clearInterval(interval);
     };
   }, [playing, progressKey, watchedThreshold, playerSource, progressViaFrames]);
+
+  // Save a playback position: progress %, resume seconds, and auto-mark
+  // watched near the end. Fed by the desktop tracker and by web player messages.
+  const recordPosition = (ct, duration) => {
+    const p = Math.floor((ct / duration) * 100);
+    saveProgressRef.current(progressKey, Math.min(p, 100));
+    // Seconds: resume point, also shown by DownloadsPage
+    storage.set("dlTime_" + progressKey, Math.floor(ct));
+    const remaining = duration - ct;
+    if (
+      !autoMarkedRef.current &&
+      remaining <= watchedThreshold &&
+      remaining >= 0
+    ) {
+      autoMarkedRef.current = true;
+      onMarkWatchedRef.current?.(progressKey);
+    }
+  };
+  const recordPositionRef = useRef(recordPosition);
+  recordPositionRef.current = recordPosition;
+
+  // ── Continue where you left off ──────────────────────────────────────────
+  // Read once when playback starts, so saving new positions doesn't move it
+  const resumeAt = useMemo(
+    () => (playing ? resumePositionFor(progressKey, progress?.[progressKey]) : 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [playing, progressKey],
+  );
+  usePlayerPosition({
+    frameRef: webviewRef,
+    active: playing && !pipOpen,
+    resumeAt,
+    canSeek: !sourceIsAsync(playerSource) && !progressViaFrames,
+    postsResume: playerSource === "vidrift",
+    matches: (m) => m.mediaType === "movie" && String(m.tmdbId) === String(item.id),
+    onPosition: (ct, duration) => recordPositionRef.current(ct, duration),
+    resetKey: `${progressKey}:${playerSource}`,
+  });
 
   const handlePlay = useCallback(() => {
     setM3u8Url(null);

@@ -7,6 +7,7 @@ All notable changes to the **Streambert Web & Docker Edition** fork.
 Synced with upstream Streambert after 2.7.0 (localization, #228).
 
 ### Added
+- Continue where you left off: pressing Play on a movie or episode you stopped partway through picks up at that point (from 30 seconds in, until 95% watched). Web: Vidrift (the default source) and HiAnime, which report their position to the app; this also makes progress bars, Continue Watching and auto-watched work on the web for those sources. Desktop: every source whose video the app can read.
 - Genres page: browse movies and series by genre (plus a "Classics" pick), filter by type, sort by popularity, rating or date. Upstream community PR #173.
 - Advanced search filters: type, category (anime, K-drama, documentary…), genre, original language, release years, minimum rating and sort, also without search text. Upstream PR #219.
 - IMDb ratings on cards and on movie and TV pages, from a free ratings service (no key needed). Upstream PR #231, without its icon change.
