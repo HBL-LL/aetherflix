@@ -4,6 +4,7 @@ import { useSeasonalEvent } from "../components/seasonalEvents.jsx";
 import {
   AetherFlixLogo,
   HomeIcon,
+  TagIcon,
   SearchIcon,
   HistoryIcon,
   FilmIcon,
@@ -129,6 +130,12 @@ export default function Sidebar({
                 onClick={() => onNavigate("home")}
                 icon={<HomeIcon />}
                 label="Home"
+              />
+              <SideBtn
+                active={page === "genres"}
+                onClick={() => onNavigate("genres")}
+                icon={<TagIcon />}
+                label="Genres"
               />
               <SideBtn
                 active={page === "history"}
@@ -331,6 +338,18 @@ export default function Sidebar({
         <HomeIcon />
       </div>
       <span className="mobile-nav-label">Home</span>
+    </button>
+
+    <button
+      className={`mobile-nav-item ${page === "genres" ? "active" : ""}`}
+      onClick={() => onNavigate("genres")}
+      aria-label="Genres"
+      aria-current={page === "genres" ? "page" : undefined}
+    >
+      <div className="mobile-nav-icon">
+        <TagIcon />
+      </div>
+      <span className="mobile-nav-label">Genres</span>
     </button>
 
     <button

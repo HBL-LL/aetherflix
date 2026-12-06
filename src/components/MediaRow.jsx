@@ -14,6 +14,7 @@ export default function MediaRow({
   ratingsMap,
   ranked,
   progressFor,
+  imdbRatingFor,
   watched,
   onMarkWatched,
   onMarkUnwatched,
@@ -94,6 +95,7 @@ export default function MediaRow({
               onMarkUnwatched={onMarkUnwatched}
               ageRating={rd.cert}
               restricted={rd.restricted}
+              imdbRating={imdbRatingFor?.(item)}
             />
           );
           return ranked ? (
