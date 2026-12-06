@@ -28,7 +28,14 @@ export const storage = {
       }
       if (key === "playerSource" && value === "allmanga") return "hianime";
       // Sources removed upstream: fall back to the current default source
-      if (key === "playerSource" && (value === "videasy" || value === "vidking")) return null;
+      if (key === "playerSource" && ["videasy", "vidking", "vidlove"].includes(value)) return null;
+      // Desktop-only sources (webHidden in api.js) fall back to the default on web/TV
+      if (
+        key === "playerSource" &&
+        ["vidsrc", "vidfast"].includes(value) &&
+        !(window.electron && !window.electron._isWebPolyfill)
+      )
+        return null;
       return value;
     } catch {
       return null;

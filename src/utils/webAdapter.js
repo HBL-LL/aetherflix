@@ -328,13 +328,8 @@ export function initWebAdapter() {
     // Ad-block stats
     onBlockedUpdate: (cb) => addListener("blocked-stats-update", cb),
     offBlockedUpdate: (cb) => removeListener("blocked-stats-update", cb),
-    getBlockStats: async () => {
-      try {
-        const res = await fetch(`${getServerBaseUrl()}/api/block-stats`);
-        if (res.ok) return await res.json();
-      } catch {}
-      return { blockedCount: 0, hosts: [] };
-    },
+    // No ad blocking in the browser (the player is a sandboxed iframe), so nothing to count
+    getBlockStats: async () => ({ total: 0, domains: {} }),
 
     // Cache & storage management
     getCacheSize: async () => 0,

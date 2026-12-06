@@ -7,7 +7,6 @@ import {
   useCallback,
   useMemo,
 } from "react";
-import DOMPurify from "dompurify";
 import {
   tmdbFetch,
   imgUrl,
@@ -27,6 +26,8 @@ import {
   NON_ANIME_DEFAULT_SOURCE,
   NEEDS_INTERCEPT,
   CLEAN_USER_AGENT,
+  PLAYER_SANDBOX,
+  IS_DESKTOP,
   sourceUsesCleanUa,
   getNextNonAsyncSource,
 } from "../utils/api";
@@ -51,7 +52,7 @@ import DownloadModal from "../components/DownloadModal";
 import TrailerModal from "../components/TrailerModal";
 import BlockedStatsModal from "../components/BlockedStatsModal";
 import { useBlockedStats } from "../utils/useBlockedStats";
-import { sanitizeIframeSrc } from "../utils/sanitizeUrl";
+import PlayerFrame from "../components/PlayerFrame";
 import MediaCard from "../components/MediaCard";
 import {
   storage,
@@ -385,7 +386,11 @@ export default function MoviePage({
     // this title, skip straight to the cached fallback source.
     if (sourceIsAsync(playerSource)) {
       const cached = getFailoverSource(epKey);
-      if (cached && cached !== playerSource) {
+      if (
+        cached &&
+        cached !== playerSource &&
+        PLAYER_SOURCES.some((s) => s.id === cached)
+      ) {
         setM3u8Url(null);
         setInterceptedSubs([]);
         resolvedPlayerUrlRef.current = null;
@@ -1144,13 +1149,18 @@ export default function MoviePage({
                 : sourceIsAsync(playerSource)
                   ? resolvedPlayerUrl || "about:blank"
                   : playerDirectUrl || "about:blank";
-              const safeSrc = sanitizeIframeSrc(rawSrc);
               return (
-                <iframe
+                <PlayerFrame
                   ref={webviewRef}
-                  src={DOMPurify.sanitize(safeSrc)}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-                  allowFullScreen
+                  src={rawSrc}
+                  // A fresh guest per UA mode: loadURL's userAgent override sticks
+                  // to the WebContents, so it can't be unset on a reused webview.
+                  key={sourceUsesCleanUa(playerSource) ? "ua-clean" : "ua-default"}
+                  useragent={
+                    sourceUsesCleanUa(playerSource) ? CLEAN_USER_AGENT : undefined
+                  }
+                  partition="persist:player"
+                  sandbox={PLAYER_SANDBOX}
                   style={{
                     position: "absolute",
                     inset: 0,
@@ -1206,20 +1216,22 @@ export default function MoviePage({
                   {dubMode === "sub" ? t("movie.sub") : t("movie.dub")}
                 </button>
               )}
-              {/* Blocked ads & trackers button */}
-              <button
-                className="player-overlay-btn"
-                onClick={() => {
-                  setShowSourceMenu(false);
-                  setShowBlockedModal(true);
-                }}
-                title={t("movie.blockedAdsTrackers")}
-              >
-                <ShieldBlockIcon />
-                {blockedSession > 0 && (
-                  <span className="player-blocked-badge">{blockedSession}</span>
-                )}
-              </button>
+              {/* Desktop only: web and TV builds cannot see or block ad requests */}
+              {IS_DESKTOP && (
+                <button
+                  className="player-overlay-btn"
+                  onClick={() => {
+                    setShowSourceMenu(false);
+                    setShowBlockedModal(true);
+                  }}
+                  title={t("movie.blockedAdsTrackers")}
+                >
+                  <ShieldBlockIcon />
+                  {blockedSession > 0 && (
+                    <span className="player-blocked-badge">{blockedSession}</span>
+                  )}
+                </button>
+              )}
               {/* Pop-out button*/}
               <button
                 className="player-overlay-btn"

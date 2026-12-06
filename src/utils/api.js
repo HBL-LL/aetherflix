@@ -119,7 +119,6 @@ export const tmdbFetch = async (path, apiKey) => {
 // https://vsembed.su/api/
 // https://peachify.top/
 // https://vidfast.vc
-// https://vidlove.cc/#embed
 // https://rentry.co/aetherdomains
 // https://vidrift.net/docs
 // https://vidnest.fun
@@ -135,10 +134,11 @@ export const tmdbFetch = async (path, apiKey) => {
 //
 // Upstream also lists "aether"; it is omitted because it sends X-Frame-Options: DENY
 // and AetherFlix plays sources in an <iframe>.
-export const PLAYER_SOURCES = [
+const ALL_PLAYER_SOURCES = [
   {
     id: "vidsrc",
     label: "VidSrc",
+    webHidden: true, // refuses a sandboxed iframe; on the web it only plays with popup ads
     tag: null,
     note: null,
     supportsProgress: true,
@@ -155,6 +155,7 @@ export const PLAYER_SOURCES = [
   {
     id: "vidfast",
     label: "Vidfast",
+    webHidden: true, // refuses a sandboxed iframe; on the web it only plays with popup ads
     tag: null,
     note: null,
     supportsProgress: true,
@@ -170,25 +171,6 @@ export const PLAYER_SOURCES = [
     movieUrl: (id) => `https://vidfast.vc/movie/${id}`,
     tvUrl: (id, season, ep) =>
       `https://vidfast.vc/tv/${id}/${season}/${ep}`,
-  },
-  {
-    id: "vidlove",
-    label: "Vidlove",
-    tag: null,
-    note: null,
-    supportsProgress: true,
-    colorParam: "primarycolor", // hex without # → e.g. "e50914"
-    params: {
-      autoplay: "true",
-      autonext: "false",
-      tour: "true",
-      showNextEpisode: "false",
-      hideautonext: "true",
-      hidenextbutton: "true",
-    },
-    movieUrl: (id) => `https://player.vidlove.cc/embed/movie/${id}`,
-    tvUrl: (id, season, ep) =>
-      `https://player.vidlove.cc/embed/tv/${id}/${season}/${ep}`,
   },
   {
     id: "vidrift",
@@ -284,6 +266,20 @@ export const PLAYER_SOURCES = [
     tvUrl: (_id, _season, _ep) => "https://hianime.at",
   },
 ];
+
+// The desktop app blocks ads and popups in the player's own session. Web and TV
+// builds can only stop popups by sandboxing the player iframe, so sources that
+// refuse a sandbox are desktop-only. (The web build polyfills window.electron.)
+export const IS_DESKTOP =
+  typeof window !== "undefined" &&
+  !!window.electron &&
+  !window.electron._isWebPolyfill;
+export const PLAYER_SOURCES = ALL_PLAYER_SOURCES.filter(
+  (s) => IS_DESKTOP || !s.webHidden,
+);
+// No allow-popups / allow-top-navigation: ad popups and redirects are refused.
+export const PLAYER_SANDBOX =
+  "allow-scripts allow-same-origin allow-forms allow-presentation";
 
 // Sources that require a transparent webRequest intercept to load properly
 export const NEEDS_INTERCEPT = ["vidsrc", "devideosrc", "frembed", "kinohub"];

@@ -11,6 +11,15 @@ Synced with upstream Streambert after 2.7.0 (localization, #228).
 
 ### Fixed
 - The interface language preference had no storage key upstream; it is now saved as `uiLang` and included in backups.
+- Desktop: the player ran in an `<iframe>` in the main window's session, so ad/tracker blocking, popup blocking, stream capture for downloads, progress tracking, controller support and per-site player tweaks never applied (clicking the VidSrc player opened a gambling site in a new window). Movie, TV and trailer players now use a `<webview>` in their own sessions, as upstream does.
+- Web/TV: the player iframe is now sandboxed, so sources can no longer open ad popups or redirect the page.
+
+### Changed
+- Web/TV: VidSrc and Vidfast are desktop-only. They refuse a sandboxed player and on the web only played with popup ads (VidSrc is also down for maintenance). Saved choices fall back to Vidrift.
+- Web: the ad-block shield and its counter are shown on desktop only; the web server's made-up "blocked" counter is removed.
+
+### Removed
+- Vidlove: its domain no longer resolves. Saved choices fall back to the default source.
 
 ## [1.2.1] - 2026-11-06
 
