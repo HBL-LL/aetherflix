@@ -10,6 +10,7 @@ import {
 } from "../components/Icons";
 import { imgUrl, tmdbFetch } from "../utils/api";
 import { useRatings, getRatingForItem } from "../utils/useRatings";
+import { useImdbRatings, getImdbRatingForItem } from "../utils/useImdbRatings";
 import { isRestricted } from "../utils/ageRating";
 import { storage } from "../utils/storage";
 import { loadHomeLayout, loadHomeViewMode } from "../utils/homeLayout";
@@ -108,6 +109,8 @@ export default function HomePage({
   );
 
   const { ratingsMap, ageLimitSetting } = useRatings(allItems);
+  const imdbRatingsMap = useImdbRatings(allItems);
+  const imdbRatingFor = (item) => getImdbRatingForItem(imdbRatingsMap, item);
 
   const getRating = useCallback(
     (item) => getRatingForItem(item, ratingsMap),
@@ -251,6 +254,7 @@ export default function HomePage({
     ] || 0;
 
   const rowProps = {
+    imdbRatingFor,
     onSelect,
     onPreview: preview,
     ratingsMap: enrichedRatingsMap,
@@ -382,6 +386,7 @@ export default function HomePage({
                         onMarkWatched={onMarkWatched}
                         onMarkUnwatched={onMarkUnwatched}
                         ageRating={r.cert}
+                        imdbRating={imdbRatingFor(item)}
                         restricted={restr}
                       />
                     );
@@ -423,6 +428,7 @@ export default function HomePage({
                         onMarkWatched={onMarkWatched}
                         onMarkUnwatched={onMarkUnwatched}
                         ageRating={rd.cert}
+                        imdbRating={imdbRatingFor(item)}
                         restricted={rd.restricted}
                       />
                     );

@@ -407,6 +407,25 @@
       "home": "",
       "history": "",
       "downloads": ""
+    },
+    "audioLang": {
+      "title": "",
+      "description": "",
+      "recheck": "",
+      "saved": "",
+      "option": {
+        "off": "",
+        "de": "",
+        "en": "",
+        "fr": "",
+        "ru": ""
+      },
+      "name": {
+        "de": "",
+        "en": "",
+        "fr": "",
+        "ru": ""
+      }
     }
   },
   "closeConfirm": {
@@ -779,7 +798,8 @@
     "badgeTV": "",
     "badgeHD": "",
     "markWatched": "",
-    "markUnwatched": ""
+    "markUnwatched": "",
+    "imdbRating": ""
   },
   "trending": {
     "ageRestricted": "",
@@ -826,7 +846,58 @@
     "recent": "",
     "clearAll": "",
     "remove": "",
-    "hint": ""
+    "hint": "",
+    "filters": {
+      "advanced": "",
+      "toggle": "",
+      "type": "",
+      "category": "",
+      "genre": "",
+      "lang": "",
+      "minRating": "",
+      "sort": "",
+      "anyGenre": "",
+      "yearFrom": "",
+      "yearFromTitle": "",
+      "yearTo": "",
+      "yearToTitle": "",
+      "reset": ""
+    },
+    "options": {
+      "type": {
+        "all": "",
+        "movie": "",
+        "tv": ""
+      },
+      "category": {
+        "all": "",
+        "live": "",
+        "anime": "",
+        "cartoon": "",
+        "donghua": "",
+        "documentary": "",
+        "kids": "",
+        "reality": "",
+        "kdrama": "",
+        "indian": ""
+      },
+      "sort": {
+        "popularity": "",
+        "rating": "",
+        "votes": "",
+        "newest": "",
+        "oldest": "",
+        "title": ""
+      },
+      "minRating": {
+        "any": ""
+      },
+      "lang": {
+        "any": ""
+      }
+    },
+    "noResultsFiltered": "",
+    "noFilterMatches": ""
   },
   "shortcuts": {
     "title": "",
@@ -974,6 +1045,60 @@
       "playing": "",
       "downloadingClickView": "",
       "downloadedClickView": ""
+    }
+  },
+  "genres": {
+    "title": "",
+    "subtitle": "",
+    "type": {
+      "all": "",
+      "movie": "",
+      "tv": ""
+    },
+    "sort": {
+      "popularity": "",
+      "rating": "",
+      "newest": ""
+    },
+    "genre": {
+      "Classics": "",
+      "Action": "",
+      "Adventure": "",
+      "Animation": "",
+      "Comedy": "",
+      "Crime": "",
+      "Documentary": "",
+      "Drama": "",
+      "Family": "",
+      "Fantasy": "",
+      "History": "",
+      "Horror": "",
+      "Kids": "",
+      "Music": "",
+      "Mystery": "",
+      "Reality": "",
+      "Romance": "",
+      "SciFiFantasy": "",
+      "Thriller": "",
+      "War": "",
+      "Western": ""
+    },
+    "offline": {
+      "title": "",
+      "text": ""
+    },
+    "empty": {
+      "title": "",
+      "text": ""
+    },
+    "loading": "",
+    "loadMore": ""
+  },
+  "player": {
+    "audioLang": {
+      "missing": "",
+      "ok": "",
+      "checking": ""
     }
   }
 }

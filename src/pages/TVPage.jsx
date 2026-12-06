@@ -40,6 +40,7 @@ import {
   IS_DESKTOP,
   sourceUsesCleanUa,
   getNextNonAsyncSource,
+  fetchImdbId,
 } from "../utils/api";
 import {
   BookmarkIcon,
@@ -87,6 +88,7 @@ import {
   GAMEPAD_CLEANUP_JS,
 } from "../utils/playerGamepadScript";
 import { useSourceId } from "../utils/useSourceId";
+import { useAudioLangPreference } from "../utils/useAudioLangPreference";
 import { setPlayerGamepadActive } from "../utils/gamepadPlayerState";
 import HiAnimeLoader from "../components/HiAnimeLoader";
 
@@ -522,6 +524,26 @@ export default function TVPage({
     [item.id, details],
   );
 
+  // Preferred audio (dub) language: auto-pick the matching source, verify a
+  // video loads there, otherwise fall back to the previous source
+  const { notice: audioNotice, markManual: markAudioManual } =
+    useAudioLangPreference({
+      lang: playerSettings?.audioLang ?? null,
+      playing,
+      titleKey: `tv_${item.id}`,
+      playKey: selectedEp
+        ? `tv_${item.id}_s${selectedSeason}_e${selectedEp.episode_number}`
+        : null,
+      type: "tv",
+      isAnime,
+      playerSource,
+      setPlayerSource,
+      dubMode,
+      setDubMode,
+      webviewRef,
+      sourceError: srcId.error,
+    });
+
   const [downloaderFolder, setDownloaderFolder] = useState(
     () => storage.get("downloaderFolder") || "",
   );
@@ -539,6 +561,7 @@ export default function TVPage({
 
   // Age rating
   const [rating, setRating] = useState({ cert: null, minAge: null });
+  const [imdbRating, setImdbRating] = useState(null);
   const ageLimitSetting = useMemo(() => getAgeLimitSetting(storage), []);
   const ratingCountry = useMemo(() => getRatingCountry(storage), []);
   const restricted = isRestricted(rating.minAge, ageLimitSetting);
@@ -663,6 +686,29 @@ export default function TVPage({
       mounted = false;
     };
   }, [item.id, apiKey, ratingCountry]);
+
+  // IMDb rating
+  useEffect(() => {
+    if (!apiKey) return;
+    let mounted = true;
+    fetchImdbId("tv", item.id, apiKey)
+      .then(async (imdbId) => {
+        if (!mounted || !imdbId) return;
+        const res = await fetch(
+          `https://api.agregarr.org/api/ratings?id=${imdbId}`,
+        );
+        if (!res.ok || !mounted) return;
+        const data = await res.json();
+        const entry = Array.isArray(data)
+          ? data.find((d) => d.imdbId === imdbId)
+          : null;
+        if (entry?.rating && mounted) setImdbRating(entry.rating);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [item.id, apiKey]);
 
   useEffect(() => {
     if (!apiKey || !item.id) return;
@@ -1835,9 +1881,16 @@ export default function TVPage({
                   ))}
                 </div>
                 <div className="detail-meta">
+                  {imdbRating && (
+                    <span className="detail-rating" title="IMDb">
+                      <StarIcon /> {Number(imdbRating).toFixed(1)}
+                      <span style={{ fontSize: "0.75em", opacity: 0.7, marginLeft: 2 }}>IMDb</span>
+                    </span>
+                  )}
                   {displayScore && (
-                    <span className="detail-rating">
+                    <span className="detail-rating" title="TMDB">
                       <StarIcon /> {displayScore}
+                      {!imdbRating && <span style={{ fontSize: "0.75em", opacity: 0.7, marginLeft: 2 }}>TMDB</span>}
                     </span>
                   )}
                   {year && <span>{year}</span>}
@@ -2298,6 +2351,9 @@ export default function TVPage({
                     />
                   );
                 })()}
+                {audioNotice && (
+                  <div className="player-audio-notice">{audioNotice}</div>
+                )}
                 {/* Left-side overlay button group, flex row, no fixed px offsets */}
                 <div className="player-overlay-group">
                   <button
@@ -2323,6 +2379,7 @@ export default function TVPage({
                       onClick={() => {
                         const next = dubMode === "sub" ? "dub" : "sub";
                         setDubMode(next);
+                        markAudioManual();
                         storage.set(STORAGE_KEYS.HIANIME_DUB_MODE, next);
                         setM3u8Url(null);
                         setInterceptedSubs([]);
@@ -2404,6 +2461,7 @@ export default function TVPage({
                             setShowSourceMenu(false);
                             if (src.id === playerSource) return;
                             // Manual selection wins over auto-failover
+                            markAudioManual();
                             if (selectedEp) {
                               clearFailoverSource(
                                 `tv_${item.id}_s${selectedSeason}_e${selectedEp.episode_number}_${dubMode}`,

@@ -407,6 +407,25 @@
       "home": "🏠  Home",
       "history": "🕐  Library / History",
       "downloads": "⬇  Downloads"
+    },
+    "audioLang": {
+      "title": "Preferred Audio Language",
+      "description": "When you press play, the source that offers this dub language is selected automatically ({{sources}}). If no video loads there within a few seconds, playback falls back to your regular source. For anime, English switches to the dub version. The result is remembered per title, and picking a source by hand always wins.",
+      "recheck": "Re-check all titles",
+      "saved": "✓ Saved",
+      "option": {
+        "off": "Off (use the selected source)",
+        "de": "German",
+        "en": "English (anime: dub)",
+        "fr": "French",
+        "ru": "Russian (movies only)"
+      },
+      "name": {
+        "de": "German",
+        "en": "English",
+        "fr": "French",
+        "ru": "Russian"
+      }
     }
   },
   "closeConfirm": {
@@ -779,7 +798,8 @@
     "badgeTV": "TV",
     "badgeHD": "HD",
     "markWatched": "✓ Mark as Watched",
-    "markUnwatched": "↩ Mark as Unwatched"
+    "markUnwatched": "↩ Mark as Unwatched",
+    "imdbRating": "IMDb rating"
   },
   "trending": {
     "ageRestricted": "Age-restricted",
@@ -826,7 +846,58 @@
     "recent": "Recent searches",
     "clearAll": "Clear all",
     "remove": "Remove",
-    "hint": "Search for movies and series  ·  <kbd>ESC</kbd> to close"
+    "hint": "Search for movies and series  ·  <kbd>ESC</kbd> to close",
+    "filters": {
+      "advanced": "Advanced search",
+      "toggle": "Filters",
+      "type": "Type",
+      "category": "Category",
+      "genre": "Genre",
+      "lang": "Original language",
+      "minRating": "Minimum rating",
+      "sort": "Sort by",
+      "anyGenre": "Any genre",
+      "yearFrom": "From",
+      "yearFromTitle": "Released from year",
+      "yearTo": "To",
+      "yearToTitle": "Released up to year",
+      "reset": "Reset"
+    },
+    "options": {
+      "type": {
+        "all": "Movies & Series",
+        "movie": "Movies",
+        "tv": "Series"
+      },
+      "category": {
+        "all": "All categories",
+        "live": "Live action",
+        "anime": "Anime",
+        "cartoon": "Cartoon",
+        "donghua": "Donghua (Chinese animation)",
+        "documentary": "Documentary",
+        "kids": "Kids & Family",
+        "reality": "Reality & Talk shows",
+        "kdrama": "K-Drama",
+        "indian": "Indian cinema"
+      },
+      "sort": {
+        "popularity": "Most popular",
+        "rating": "Best rated",
+        "votes": "Most votes",
+        "newest": "Newest",
+        "oldest": "Oldest",
+        "title": "Title A–Z"
+      },
+      "minRating": {
+        "any": "Any rating"
+      },
+      "lang": {
+        "any": "Any language"
+      }
+    },
+    "noResultsFiltered": "No results for \"{{query}}\" with these filters",
+    "noFilterMatches": "No titles match these filters"
   },
   "shortcuts": {
     "title": "KEYBOARD SHORTCUTS",
@@ -974,6 +1045,60 @@
       "playing": "Playing",
       "downloadingClickView": "Downloading… - click to view in Downloads",
       "downloadedClickView": "Downloaded - click to view in Downloads"
+    }
+  },
+  "genres": {
+    "title": "Browse by Genre",
+    "subtitle": "Discover movies and series by category",
+    "type": {
+      "all": "All",
+      "movie": "Movies",
+      "tv": "Series"
+    },
+    "sort": {
+      "popularity": "Popularity",
+      "rating": "Top Rated",
+      "newest": "Newest"
+    },
+    "genre": {
+      "Classics": "Classics",
+      "Action": "Action",
+      "Adventure": "Adventure",
+      "Animation": "Animation",
+      "Comedy": "Comedy",
+      "Crime": "Crime",
+      "Documentary": "Documentary",
+      "Drama": "Drama",
+      "Family": "Family",
+      "Fantasy": "Fantasy",
+      "History": "History",
+      "Horror": "Horror",
+      "Kids": "Kids",
+      "Music": "Music",
+      "Mystery": "Mystery",
+      "Reality": "Reality",
+      "Romance": "Romance",
+      "SciFiFantasy": "Sci-Fi & Fantasy",
+      "Thriller": "Thriller",
+      "War": "War",
+      "Western": "Western"
+    },
+    "offline": {
+      "title": "No internet connection",
+      "text": "Browsing by genre requires an internet connection."
+    },
+    "empty": {
+      "title": "No titles found",
+      "text": "Nothing turned up for this genre right now."
+    },
+    "loading": "Loading…",
+    "loadMore": "Load More"
+  },
+  "player": {
+    "audioLang": {
+      "missing": "{{lang}} not available, using another source",
+      "ok": "{{lang}} audio",
+      "checking": "Looking for {{lang}} audio…"
     }
   }
 }

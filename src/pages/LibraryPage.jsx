@@ -4,6 +4,7 @@ import MediaCard from "../components/MediaCard";
 import { imgUrl } from "../utils/api";
 import { EyeIcon, WatchedIcon } from "../components/Icons";
 import { useRatings, getRatingForItem } from "../utils/useRatings";
+import { useImdbRatings, getImdbRatingForItem } from "../utils/useImdbRatings";
 import { isRestricted } from "../utils/ageRating";
 import { storage, STORAGE_KEYS } from "../utils/storage";
 
@@ -24,6 +25,20 @@ export default function LibraryPage({
     [inProgress, saved],
   );
   const { ratingsMap, ageLimitSetting } = useRatings(allItems);
+  const imdbRatingsMap = useImdbRatings(allItems);
+
+  const getRating = useCallback(
+    (item) => getRatingForItem(item, ratingsMap),
+    [ratingsMap],
+  );
+  const getImdb = useCallback(
+    (item) => getImdbRatingForItem(imdbRatingsMap, item),
+    [imdbRatingsMap],
+  );
+  const itemRestricted = useCallback(
+    (item) => isRestricted(getRating(item).minAge, ageLimitSetting),
+    [getRating, ageLimitSetting],
+  );
 
   const [sort, setSort] = useState(
     () => storage.get(STORAGE_KEYS.LIBRARY_SORT) || "manual",
@@ -35,15 +50,6 @@ export default function LibraryPage({
       window.removeEventListener("streambert:library-sort-changed", handler);
   }, []);
 
-
-  const getRating = useCallback(
-    (item) => getRatingForItem(item, ratingsMap),
-    [ratingsMap],
-  );
-  const itemRestricted = useCallback(
-    (item) => isRestricted(getRating(item).minAge, ageLimitSetting),
-    [getRating, ageLimitSetting],
-  );
 
   return (
     <div className="fade-in">
@@ -74,6 +80,7 @@ export default function LibraryPage({
                   onMarkUnwatched={onMarkUnwatched}
                   ageRating={r.cert}
                   restricted={restr}
+                  imdbRating={getImdb(item)}
                 />
               );
             })}
@@ -112,6 +119,7 @@ export default function LibraryPage({
                   onMarkUnwatched={onMarkUnwatched}
                   ageRating={r.cert}
                   restricted={restr}
+                  imdbRating={getImdb(item)}
                 />
               );
             })}

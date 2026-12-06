@@ -9,7 +9,11 @@ import {
   isElectron,
   clearAppCaches,
 } from "../utils/storage";
-import { clearTmdbCache } from "../utils/api";
+import {
+  clearTmdbCache,
+  PLAYER_SOURCES,
+  AUDIO_LANGUAGES,
+} from "../utils/api";
 import {
   ACCENT_PRESETS,
   applyAccentColor,
@@ -2123,6 +2127,75 @@ const TMDB_LANGUAGES = [
   { value: "ar-SA", label: "العربية (ar-SA)" },
 ];
 
+function AudioLanguageSection() {
+  const { t } = useTranslation();
+  const [lang, setLang] = useState(
+    () => storage.get(STORAGE_KEYS.PREFERRED_AUDIO_LANG) || "",
+  );
+  const [saved, setSaved] = useState(false);
+
+  const handleSave = () => {
+    if (lang) storage.set(STORAGE_KEYS.PREFERRED_AUDIO_LANG, lang);
+    else storage.remove(STORAGE_KEYS.PREFERRED_AUDIO_LANG);
+    // refresh playerSettings prop (audio lang)
+    window.dispatchEvent(new CustomEvent("streambert:player-settings-changed"));
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  };
+
+  const handleClearCache = () => {
+    storage.remove(STORAGE_KEYS.AUDIO_LANG_CACHE);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  };
+
+  const sources = PLAYER_SOURCES.filter((s) => s.audioLang)
+    .map((s) => `${s.label} (${s.audioLang.toUpperCase()})`)
+    .join(", ");
+
+  return (
+    <div style={{ marginBottom: 40 }}>
+      <div className="settings-section-title">{t("settings.audioLang.title")}</div>
+      <div
+        style={{
+          fontSize: 13,
+          color: "var(--text3)",
+          marginBottom: 16,
+          lineHeight: 1.6,
+        }}
+      >
+        {t("settings.audioLang.description", { sources })}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          flexWrap: "wrap",
+        }}
+      >
+        <SettingsSelect
+          value={lang}
+          onChange={(v) => setLang(v)}
+          options={AUDIO_LANGUAGES.map((l) => ({
+            value: l.code,
+            label: t(`settings.audioLang.option.${l.code || "off"}`, l.label),
+          }))}
+        />
+        <button className="btn btn-primary" onClick={handleSave}>
+          {t("common.save")}
+        </button>
+        <button className="btn btn-ghost" onClick={handleClearCache}>
+          {t("settings.audioLang.recheck")}
+        </button>
+        {saved && (
+          <span style={{ fontSize: 13, color: "#48c774" }}>{t("settings.audioLang.saved")}</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function TmdbLanguageSection() {
   const { t } = useTranslation();
   const [lang, setLang] = useState(
@@ -4179,6 +4252,10 @@ export default function SettingsPage({
               </div>
             )}
           </div>
+
+          <Divider />
+
+          <AudioLanguageSection />
 
           <Divider />
 

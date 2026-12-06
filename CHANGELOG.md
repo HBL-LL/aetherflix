@@ -7,9 +7,17 @@ All notable changes to the **Streambert Web & Docker Edition** fork.
 Synced with upstream Streambert after 2.7.0 (localization, #228).
 
 ### Added
+- Genres page: browse movies and series by genre (plus a "Classics" pick), filter by type, sort by popularity, rating or date. Upstream community PR #173.
+- Advanced search filters: type, category (anime, K-drama, documentary…), genre, original language, release years, minimum rating and sort, also without search text. Upstream PR #219.
+- IMDb ratings on cards and on movie and TV pages, from a free ratings service (no key needed). Upstream PR #231, without its icon change.
+- Preferred audio (dub) language: German, French, Russian or English-dub anime picks the matching source automatically and falls back if nothing loads. Upstream PR #218.
+- Desktop: if the graphics driver crashes or never draws the window, the app restarts with safer rendering settings. Upstream PR #170.
 - Interface language setting (Settings → Interface Language). UI text now lives in `src/locales/<lang>/translation.json` (i18next). Only English is filled in so far; German, Spanish, French, Italian and Chinese files exist but are empty and fall back to English.
 
 ### Fixed
+- Age-rating badges (and the new IMDb ratings) never loaded after a restart: the rating hooks read a copy of the TMDB key that was only filled when the key was entered.
+- Upstream #170's hang check listened for an event that only offscreen windows send, so it restarted every healthy machine in slow software rendering after 20 seconds. It now waits for the first rendered frame.
+- Upstream #218 timed out on the web (the player iframe can't be inspected) and wrongly marked every title's dub as missing. The web now trusts the language source.
 - The interface language preference had no storage key upstream; it is now saved as `uiLang` and included in backups.
 - Desktop: the player ran in an `<iframe>` in the main window's session, so ad/tracker blocking, popup blocking, stream capture for downloads, progress tracking, controller support and per-site player tweaks never applied (clicking the VidSrc player opened a gambling site in a new window). Movie, TV and trailer players now use a `<webview>` in their own sessions, as upstream does.
 - Web/TV: the player iframe is now sandboxed, so sources can no longer open ad popups or redirect the page.

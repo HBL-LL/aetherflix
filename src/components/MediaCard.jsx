@@ -8,6 +8,7 @@ import {
   WatchedIcon,
   RatingShieldIcon,
   RatingLockIcon,
+  StarIcon,
 } from "./Icons";
 
 const MediaCard = memo(function MediaCard({
@@ -21,6 +22,8 @@ const MediaCard = memo(function MediaCard({
   restricted,
   variant,
   onPreview,
+  overview,
+  imdbRating,
 }) {
   const { t } = useTranslation();
   const title = item.title || item.name;
@@ -133,6 +136,12 @@ const MediaCard = memo(function MediaCard({
               {ageRating}
             </div>
           )}
+          {imdbRating && (
+            <div className="card-imdb-badge" title={t("mediaCard.imdbRating")}>
+              <StarIcon size={9} />
+              {Number(imdbRating).toFixed(1)}
+            </div>
+          )}
 
           <div className="card-overlay">
             {isUnreleased ? (
@@ -144,6 +153,7 @@ const MediaCard = memo(function MediaCard({
                 <PlayIcon />
               </div>
             )}
+            {overview && <div className="card-overview">{overview}</div>}
           </div>
           {!isUnreleased && progress > 0 && !isWatched && (
             <div className="card-progress">
